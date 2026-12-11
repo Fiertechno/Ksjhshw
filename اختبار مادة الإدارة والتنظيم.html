@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار مادة الإدارة والتنظيم</title>
+    <!-- استدعاء خط تجوال (Tajawal) من خطوط جوجل لراحة العين وجمالية الخط العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- استدعاء مكتبة Tailwind CSS للتصميم العصري المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        calmBg: '#f3f6f5',
+                        calmCard: '#ffffff',
+                        calmPrimary: '#0f766e',
+                        calmPrimaryHover: '#115e59',
+                        calmAccent: '#e6f4f1',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* تنسيقات إضافية مريحة للعين وحركات ناعمة */
+        body {
+            background-color: #f3f6f5;
+            color: #1e293b;
+            font-family: 'Tajawal', sans-serif;
+            scroll-behavior: smooth;
+        }
+        
+        /* شريط تمرير مخصص وهادئ */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* تأثيرات انتقال ناعمة للخيارات */
+        .option-btn {
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .option-btn:not(:disabled):hover {
+            transform: translateX(-4px);
+        }
+
+        /* إخفاء شريط التمرير الأفقي لأزرار الأقسام مع إبقاء إمكانية السحب */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-teal-100 selection:text-teal-900">
+
+    <!-- الشريط العلوي الثابت للإحصائيات وأزرار التحكم السريع -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- العنوان الرئيسي -->
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-teal-800 tracking-tight flex items-center gap-2">
+                            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-teal-50 text-teal-700 border border-teal-200">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </span>
+                            اختبار مادة الإدارة والتنظيم
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5 font-medium">بنك الأسئلة الشامل (100 سؤال اختيار من متعدد)</p>
+                    </div>
+                </div>
+
+                <!-- أزرار التحكم الرئيسية -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <button id="toggleAnswersBtn" onclick="toggleShowAllAnswers()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-sm transition-all active:scale-95 cursor-pointer">
+                        <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <span id="toggleAnswersText">إظهار كافة الإجابات</span>
+                    </button>
+
+                    <button onclick="resetQuiz()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-all active:scale-95 cursor-pointer" title="إعادة تعيين الاختبار من البداية">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span>إعادة الاختبار</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط الإحصائيات المباشرة والتقدم -->
+            <div class="mt-3 pt-3 border-t border-slate-100">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-2">
+                    <div class="flex items-center gap-3 sm:gap-5">
+                        <span class="inline-flex items-center gap-1.5 font-bold text-slate-600">
+                            <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                            المجاب: <span id="answeredCount" class="text-slate-900">0</span> / 100
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200/70">
+                            <span>✓ صحيح:</span>
+                            <span id="correctCount">0</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 font-bold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-lg border border-rose-200/70">
+                            <span>✗ خطأ:</span>
+                            <span id="wrongCount">0</span>
+                        </span>
+                    </div>
+                    <div class="font-bold text-teal-800">
+                        نسبة الإنجاز: <span id="progressPercent">0%</span>
+                    </div>
+                </div>
+                <!-- شريط التقدم المرئي -->
+                <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- شريط تصفية الأقسام الدراسية -->
+            <nav id="sectionFilters" class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="أقسام المادة">
+                <!-- يتم توليد أزرار الأقسام عبر الجافاسكربت -->
+            </nav>
+        </div>
+    </header>
+
+    <!-- إشعار تنبيهي مخصص (بديل أنيق لـ alert) -->
+    <div id="toastNotification" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-5 py-3 rounded-2xl bg-slate-800 text-white text-sm font-medium shadow-xl border border-slate-700 transition-all duration-300">
+        <span id="toastIcon" class="text-teal-400">ℹ️</span>
+        <span id="toastMessage">تم تحديث العرض</span>
+    </div>
+
+    <!-- المحتوى الرئيسي: قائمة الأسئلة -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+        <!-- عنوان القسم المعروض حالياً -->
+        <div id="activeSectionHeader" class="mb-6 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-600 bg-teal-50 px-2.5 py-1 rounded-lg">القسم المعروض</span>
+                <h2 id="currentSectionTitle" class="text-lg sm:text-xl font-extrabold text-slate-800 mt-1.5">جميع أقسام المادة (100 سؤال)</h2>
+            </div>
+            <div class="text-sm text-slate-500 font-medium">
+                عدد الأسئلة المعروضة: <span id="displayedQuestionsCount" class="font-bold text-slate-800">100</span>
+            </div>
+        </div>
+
+        <!-- حاوية بطاقات الأسئلة -->
+        <div id="questionsContainer" class="space-y-5">
+            <!-- يتم توليد الأسئلة هنا ديناميكياً -->
+        </div>
+
+        <!-- بطاقة النتيجة النهائية أسفل الصفحة -->
+        <section id="summaryCard" class="mt-10 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-sm text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center border border-teal-100 mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-800">ملخص أدائك في الاختبار</h3>
+            <p class="text-sm text-slate-500 mt-1">يمكنك مراجعة إجاباتك في أي وقت أو الضغط على زر إظهار كافة الإجابات للمراجعة السريعة</p>
+            
+            <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-lg mx-auto mt-6">
+                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/70">
+                    <div class="text-xs text-slate-500 font-bold">تمت الإجابة</div>
+                    <div id="summaryAnswered" class="text-2xl font-extrabold text-slate-800 mt-1">0</div>
+                </div>
+                <div class="bg-emerald-50/70 rounded-2xl p-3.5 border border-emerald-200/70">
+                    <div class="text-xs text-emerald-700 font-bold">إجابات صحيحة</div>
+                    <div id="summaryCorrect" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+                </div>
+                <div class="bg-rose-50/70 rounded-2xl p-3.5 border border-rose-200/70">
+                    <div class="text-xs text-rose-700 font-bold">إجابات خاطئة</div>
+                    <div id="summaryWrong" class="text-2xl font-extrabold text-rose-700 mt-1">0</div>
+                </div>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <button onclick="toggleShowAllAnswers()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white transition-all cursor-pointer">
+                    إظهار / إخفاء كافة الإجابات
+                </button>
+                <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer">
+                    العودة للأعلى ↑
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- تذييل الصفحة -->
+    <footer class="bg-white border-t border-slate-200/80 py-5 mt-8 text-center text-xs sm:text-sm text-slate-500">
+        <p>تم تصميم الاختبار التفاعلي لمادة <span class="font-bold text-teal-800">الإدارة والتنظيم</span> بتصميم مريح للعين</p>
+    </footer>
+
+    <script>
+        // ==========================================
+        // بيانات الأقسام والأسئلة الـ 100 كاملة ودقيقة
+        // ==========================================
+        const sections = [
+            { id: 'all', title: 'جميع الأقسام (100)', shortTitle: 'الكل (100)' },
+            { id: 1, title: 'أولاً: مفهوم الإدارة وتعريفاتها', shortTitle: 'أولاً: مفهوم الإدارة' },
+            { id: 2, title: 'ثانياً: مستويات الإدارة الرياضية', shortTitle: 'ثانياً: المستويات' },
+            { id: 3, title: 'ثالثاً: مهارات الإدارة الرياضية', shortTitle: 'ثالثاً: المهارات' },
+            { id: 4, title: 'رابعاً: العملية الإدارية وخصائصها', shortTitle: 'رابعاً: العملية الإدارية' },
+            { id: 5, title: 'خامساً: الوظيفة الأولى - التخطيط', shortTitle: 'خامساً: التخطيط' },
+            { id: 6, title: 'سادساً: الوظيفة الثانية - التنظيم', shortTitle: 'سادساً: التنظيم' }
+        ];
+
+        const optionLetters = ['أ', 'ب', 'ج', 'د'];
+
+        // مصفوفة الأسئلة الـ 100 مع رقم القسم، نص السؤال، الخيارات، ومؤشر الإجابة الصحيحة (0-3)
+        const questionsData = [
+            // القسم الأول: أولاً: مفهوم الإدارة وتعريفاتها (1 - 27)
+            { id: 1, section: 1, q: "تعد الإدارة فرعاً من فروع:", options: ["العلوم الطبيعية", "العلوم الإنسانية", "العلوم الطبية", "العلوم الرياضية"], correct: 1 },
+            { id: 2, section: 1, q: "تتسم الإدارة من حيث طبيعتها بـ:", options: ["الاختيارية", "العشوائية", "الحتمية", "المؤقتة"], correct: 2 },
+            { id: 3, section: 1, q: "من وظائف الإدارة التي وردت في الملزمة:", options: ["التخطيط والتنفيذ فقط", "التخطيط والتنظيم والتوجيه والرقابة", "التدريب والتقييم فقط", "التمويل والتسويق"], correct: 1 },
+            { id: 4, section: 1, q: "أصل كلمة Management مشتق من الكلمة:", options: ["الفرنسية", "اليونانية", "الإيطالية", "الألمانية"], correct: 2 },
+            { id: 5, section: 1, q: "كلمة Maneggiare الإيطالية تعني:", options: ["التخطيط", "التعامل مع الحصان وتدريبه وتوجيهه", "الرقابة", "التنظيم"], correct: 1 },
+            { id: 6, section: 1, q: "ركز تعريف تايلور للإدارة على:", options: ["السلطة والمسؤولية", "أحسن طرق الأداء وأقل التكاليف", "العلاقات الاجتماعية فقط", "إصدار الأوامر"], correct: 1 },
+            { id: 7, section: 1, q: "صاحب تعريف المعرفة الصحيحة لما يراد أن يقوم به الأفراد هو:", options: ["هنري فايول", "تايلور", "زيغلر", "جيمس ماسون"], correct: 1 },
+            { id: 8, section: 1, q: "عرف هنري فايول الإدارة بأنها:", options: ["التخطيط والقيادة فقط", "التخطيط والتنظيم وإصدار الأوامر والتنسيق والرقابة", "التدريب والتوظيف", "الإنتاج والتسويق"], correct: 1 },
+            { id: 9, section: 1, q: "الإدارة بوصفها عملية اجتماعية مستمرة تهدف إلى:", options: ["زيادة عدد الموظفين", "استغلال الموارد المتاحة استغلالاً أمثل", "تقليل المسؤوليات", "زيادة ساعات العمل"], correct: 1 },
+            { id: 10, section: 1, q: "المقصود بكون الإدارة اجتماعية هو:", options: ["عمل فرد واحد", "مجموعة من الناس يعملون معاً لتحقيق هدف مشترك", "العمل دون تخطيط", "الاعتماد على الموارد المادية فقط"], correct: 1 },
+            { id: 11, section: 1, q: "المقصود باستمرارية الإدارة هو:", options: ["العمل في بداية المؤسسة فقط", "العمل في نهاية المؤسسة", "استمرار عمل الإدارة طوال حياة المؤسسة", "العمل لفترة محددة"], correct: 2 },
+            { id: 12, section: 1, q: "يتحقق الاستغلال الأمثل للموارد من خلال:", options: ["زيادة التكاليف", "إهمال الموارد البشرية", "تحقيق الغايات بأقل جهد وتكلفة وأسرع وقت", "تقليل الإنتاج"], correct: 2 },
+            { id: 13, section: 1, q: "الرياضة هي مجهود جسدي عادي أو مهارة تمارس بموجب:", options: ["الرغبات الشخصية فقط", "قواعد متفق عليها", "قرارات إدارية", "تعليمات غير ثابتة"], correct: 1 },
+            { id: 14, section: 1, q: "من أهداف ممارسة الرياضة:", options: ["الترفيه فقط", "المنافسة فقط", "الترفيه والمنافسة والمتعة وتطوير المهارات", "زيادة العمل الإداري"], correct: 2 },
+            { id: 15, section: 1, q: "تعد الرياضة أحد فروع:", options: ["الاقتصاد القديم", "الاقتصاد الحديث", "العلوم الطبية فقط", "العلوم السياسية فقط"], correct: 1 },
+            { id: 16, section: 1, q: "من الفوائد الرياضية للفرد:", options: ["تقليل القدرات الصحية", "تحسين القدرات الصحية والبدنية", "زيادة فرص الإصابة", "تقليل العمر الإنتاجي"], correct: 1 },
+            { id: 17, section: 1, q: "بدأت أولى بدايات الارتباط الاقتصادي الرياضي في أعقاب:", options: ["الحرب العالمية الأولى", "الحرب العالمية الثانية", "الحرب الباردة", "الثورة الزراعية"], correct: 1 },
+            { id: 18, section: 1, q: "من المجالات التي اتسعت لتشملها الأنشطة الرياضية:", options: ["المجال الفني فقط", "المجال القانوني فقط", "الجوانب القانونية والاقتصادية والإعلامية والفنية", "المجال التعليمي فقط"], correct: 2 },
+            { id: 19, section: 1, q: "الإدارة الرياضية هي مهارات تتعلق بـ:", options: ["التدريب فقط", "التخطيط والتنظيم والتوجيه والقيادة والتقييم وتنظيم الميزانية", "المنافسة فقط", "التحكيم فقط"], correct: 1 },
+            { id: 20, section: 1, q: "قاد الدكتور جيمس ماسون تطوير أحد برامج إدارة الرياضة الأولى في:", options: ["جامعة بغداد", "جامعة فلوريدا", "جامعة أوهايو", "جامعة القاهرة"], correct: 2 },
+            { id: 21, section: 1, q: "كان عام تطوير برنامج إدارة الرياضة في جامعة أوهايو:", options: ["1949", "1959", "1966", "1987"], correct: 2 },
+            { id: 22, section: 1, q: "صدر العدد الأول من مجلة إدارة الرياضة عام:", options: ["1966", "1975", "1987", "1990"], correct: 2 },
+            { id: 23, section: 1, q: "تشكلت جمعية أمريكا الشمالية لإدارة الرياضة خلال العام الدراسي:", options: ["1949-1950", "1970-1971", "1985-1986", "1990-1991"], correct: 2 },
+            { id: 24, section: 1, q: "من البنود التي أدت إلى النمو الهائل للإدارة الرياضية:", options: ["إلغاء البرامج الأكاديمية", "إنشاء برامج المنح العلمية المتخصصة بالإدارة الرياضية", "تقليل البحوث", "إلغاء الجمعيات العلمية"], correct: 1 },
+            { id: 25, section: 1, q: "من أهمية الإدارة في المجال الرياضي:", options: ["إهمال الشباب", "تربية النشء والشباب وإعدادهم كمواطنين صالحين", "تقليل البرامج الرياضية", "إلغاء التخطيط"], correct: 1 },
+            { id: 26, section: 1, q: "تساعد الإدارة على التعرف على المعوقات والتنبؤ بالظروف المتوقعة من خلال:", options: ["الرقابة فقط", "التخطيط", "التوظيف", "التدريب"], correct: 1 },
+            { id: 27, section: 1, q: "يتم التقييم الدقيق للإنجازات في ضوء:", options: ["القرارات الشخصية", "المدخلات والمخرجات", "عدد الموظفين فقط", "الوقت فقط"], correct: 1 },
+
+            // القسم الثاني: ثانياً: مستويات الإدارة الرياضية (28 - 36)
+            { id: 28, section: 2, q: "المجموعة الصغيرة التي تقوم بوضع السياسات والخطط العامة للمنظمة هي:", options: ["الإدارة العليا", "الإدارة الوسطى", "الإدارة المباشرة", "الإدارة التنفيذية"], correct: 0 },
+            { id: 29, section: 2, q: "من اختصاصات الإدارة العليا:", options: ["تنفيذ البرامج اليومية", "تحديد الأهداف العامة للمشروع", "متابعة حضور اللاعبين", "تنفيذ الأعمال الروتينية"], correct: 1 },
+            { id: 30, section: 2, q: "مثال على الإدارة العليا في المجال الرياضي:", options: ["الأندية الرياضية", "الاتحادات الفرعية", "اللجنة الأولمبية العراقية", "المدربون"], correct: 2 },
+            { id: 31, section: 2, q: "تلعب الإدارة الوسطى دوراً بين:", options: ["اللاعبين والمدربين", "الإدارة العليا والإدارة المباشرة", "الجمهور واللاعبين", "الحكام والجمهور"], correct: 1 },
+            { id: 32, section: 2, q: "من اختصاصات الإدارة الوسطى:", options: ["تحديد الأهداف العامة للدولة", "وضع الخطط الفرعية قصيرة المدى", "وضع السياسة العامة للبلد", "تحديد القوانين الدولية"], correct: 1 },
+            { id: 33, section: 2, q: "من مهام الإدارة الوسطى:", options: ["إلغاء الرقابة", "إلغاء التقارير", "تدريب وتنمية الإدارة المباشرة", "إيقاف التنسيق"], correct: 2 },
+            { id: 34, section: 2, q: "مثال على الإدارة الوسطى:", options: ["اللجنة الأولمبية الدولية", "الاتحادات الرياضية المركزية العراقية", "اللاعبون", "الجمهور الرياضي"], correct: 1 },
+            { id: 35, section: 2, q: "الإدارة المباشرة تمثل:", options: ["واضعي السياسات العامة", "أصحاب الخطط طويلة المدى", "أفراد المؤسسة أو الهيئة الرياضية الذين يشغلون وظائف التنفيذ", "أعضاء اللجنة الأولمبية فقط"], correct: 2 },
+            { id: 36, section: 2, q: "من أمثلة الإدارة المباشرة:", options: ["اللجنة الأولمبية العراقية", "الاتحادات المركزية", "رؤساء الاتحادات الفرعية", "رؤساء الدول"], correct: 2 },
+
+            // القسم الثالث: ثالثاً: مهارات الإدارة الرياضية (37 - 50)
+            { id: 37, section: 3, q: "تتمثل مهارات الإدارة الرياضية في:", options: ["مهارات بدنية فقط", "فنية وإدارية وإنسانية", "مالية فقط", "اجتماعية فقط"], correct: 1 },
+            { id: 38, section: 3, q: "المهارات الفنية تتمثل في المعرفة والإجراءات والأساليب المرتبطة بـ:", options: ["العلاقات العامة", "نوع النشاط", "الأمور المالية فقط", "السياسة العامة"], correct: 1 },
+            { id: 39, section: 3, q: "المهارات الإدارية ترتبط بالقدرة على:", options: ["تنفيذ عمل واحد فقط", "النظرة الشمولية للمؤسسة ككل", "التعامل مع اللاعبين فقط", "إلغاء التنظيم"], correct: 1 },
+            { id: 40, section: 3, q: "تعتمد المهارات الإنسانية على دراسة:", options: ["الاقتصاد", "القانون", "نفسيات الأفراد والجماعات وكيفية التعامل باختلاف المواقف", "الإحصاء فقط"], correct: 2 },
+            { id: 41, section: 3, q: "من مهام الإداري الرياضي:", options: ["إهمال المواهب", "التحقق من الموهبة الرياضية وتقديم أفضل الرياضيين للمشاركة", "منع المشاركة الرياضية", "إلغاء البرامج الرياضية"], correct: 1 },
+            { id: 42, section: 3, q: "من مسؤوليات الإداري الرياضي في مجال العقود:", options: ["إلغاء عقود الرياضيين", "التفاوض مع الرياضيين للتوصل إلى اتفاق العقد", "منع التوظيف", "إهمال الموظفين"], correct: 1 },
+            { id: 43, section: 3, q: "ضمان كفاءة النظم الإدارية يشمل:", options: ["الأجهزة الرياضية فقط", "الإجراءات وقواعد البيانات", "الملاعب فقط", "الجمهور فقط"], correct: 1 },
+            { id: 44, section: 3, q: "من مهام الإداري الرياضي:", options: ["إلغاء الندوات", "منع المؤتمرات", "تنظيم الندوات والمهرجانات والمؤتمرات الرياضية", "إيقاف النشاط الرياضي"], correct: 2 },
+            { id: 45, section: 3, q: "من المهارات المطلوبة للإداري الرياضي:", options: ["ضعف التخطيط", "عدم الاهتمام بالتفاصيل", "امتلاك معلومات تكنولوجية جيدة ومهارات إدارية", "رفض التطوير"], correct: 2 },
+            { id: 46, section: 3, q: "الوعي التجاري للإداري الرياضي يتعلق بـ:", options: ["التدريب البدني فقط", "التسويق الرياضي والتمويل والاستثمار", "التحكيم فقط", "القوانين المدرسية"], correct: 1 },
+            { id: 47, section: 3, q: "من صفات الإداري الرياضي الناجح:", options: ["عدم المرونة", "تجنب اتخاذ القرارات", "المرونة في التعامل مع الأزمات واتخاذ قرارات جريئة", "رفض التغيير"], correct: 2 },
+            { id: 48, section: 3, q: "من الأهداف العامة للإدارة الرياضية:", options: ["بث روح التنافس السلبي", "بث روح التفاهم والتعاون والانسجام", "إلغاء العمل الجماعي", "زيادة الخلافات"], correct: 1 },
+            { id: 49, section: 3, q: "تسعى الإدارة الرياضية إلى الوصول إلى تحقيق:", options: ["الأهداف الشخصية", "أهداف المنظمة الرياضية", "أهداف المنافس فقط", "أهداف الجمهور فقط"], correct: 1 },
+            { id: 50, section: 3, q: "من الأهداف العامة للإدارة الرياضية المحافظة على:", options: ["الموارد المالية فقط", "الأشخاص والموارد وحماية مصالح العاملين ورعايتهم", "الأجهزة فقط", "المباني فقط"], correct: 1 },
+
+            // القسم الرابع: رابعاً: العملية الإدارية وخصائصها (51 - 63)
+            { id: 51, section: 4, q: "عدد الوظائف الرئيسية للإدارة الرياضية حسب الملزمة هو:", options: ["ثلاث وظائف", "أربع وظائف", "خمس وظائف", "ست وظائف"], correct: 2 },
+            { id: 52, section: 4, q: "الوظيفة التي تهتم بتوقع المستقبل وتحديد أفضل السبل لإنجاز الأهداف هي:", options: ["التخطيط", "التنظيم", "التوظيف", "الرقابة"], correct: 0 },
+            { id: 53, section: 4, q: "التنظيم هو الوظيفة الإدارية التي تمزج:", options: ["الموارد المالية فقط", "الموارد البشرية والمادية", "الموارد الطبيعية فقط", "الموارد الإعلامية"], correct: 1 },
+            { id: 54, section: 4, q: "يهتم التوظيف باختيار وتعيين وتدريب:", options: ["الشخص الأقل كفاءة", "الشخص المناسب في المكان المناسب", "الشخص الأقدم فقط", "الشخص المتطوع فقط"], correct: 1 },
+            { id: 55, section: 4, q: "الوظيفة الإدارية الأخيرة هي:", options: ["التخطيط", "التنظيم", "التوظيف", "الرقابة"], correct: 3 },
+            { id: 56, section: 4, q: "من خصائص العملية الإدارية:", options: ["العشوائية", "التكامل والترابط", "الانقطاع", "الفردية"], correct: 1 },
+            { id: 57, section: 4, q: "المقصود بعمومية العملية الإدارية هو إمكانية ممارستها في:", options: ["المنظمات الرياضية فقط", "جميع المنظمات الخاصة والعامة", "المؤسسات التعليمية فقط", "المؤسسات الحكومية فقط"], correct: 1 },
+            { id: 58, section: 4, q: "المقصود بشمولية العملية الإدارية هو ممارستها في:", options: ["الإدارة العليا فقط", "الإدارة الوسطى فقط", "جميع المستويات الإدارية", "الإدارة المباشرة فقط"], correct: 2 },
+            { id: 59, section: 4, q: "حجم وظائف التخطيط والتنظيم يكون أكبر في:", options: ["الإدارة العليا", "الإدارة الدنيا", "الإدارة المباشرة", "مستوى العاملين"], correct: 0 },
+            { id: 60, section: 4, q: "يتزايد حجم وظيفتي التوجيه والرقابة في:", options: ["الإدارة العليا", "المستويات الإدارية الأقل", "الإدارة المركزية فقط", "الإدارة الاستراتيجية فقط"], correct: 1 },
+            { id: 61, section: 4, q: "المقصود باستمرارية العملية الإدارية هو:", options: ["ممارستها في بداية العمل فقط", "ممارسة وظائفها بصورة مستمرة", "ممارستها عند حدوث المشكلات فقط", "ممارستها في نهاية السنة"], correct: 1 },
+            { id: 62, section: 4, q: "جوهر العملية الإدارية هو:", options: ["إصدار الأوامر", "التوظيف", "التنسيق", "التمويل"], correct: 2 },
+            { id: 63, section: 4, q: "التنسيق لا يعتبر من وظائف الإدارة، وإنما يعتبر:", options: ["هدفاً شخصياً", "خاصية يجب توافرها", "وظيفة مالية", "نشاطاً رياضياً"], correct: 1 },
+
+            // القسم الخامس: خامساً: الوظيفة الأولى - التخطيط (64 - 93)
+            { id: 64, section: 5, q: "يعد التخطيط الوظيفة:", options: ["الأولى من وظائف الإدارة", "الثانية", "الثالثة", "الأخيرة"], correct: 0 },
+            { id: 65, section: 5, q: "التخطيط هو نشاط ذهني ينصب على:", options: ["الماضي", "المستقبل", "الحاضر فقط", "الأعمال المنتهية"], correct: 1 },
+            { id: 66, section: 5, q: "يساعد التخطيط المدير على اتخاذ القرارات بدلاً من الاعتماد على:", options: ["المعلومات", "الإحصاءات", "التخمين والخبرة الماضية دون تخطيط", "الأهداف"], correct: 2 },
+            { id: 67, section: 5, q: "للتخطيط مظهران متلازمان هما:", options: ["الرقابة والتنظيم", "وضع الأهداف الصحيحة واختيار الوسائل المناسبة لإنجازها", "التوظيف والتدريب", "التقييم والتوجيه"], correct: 1 },
+            { id: 68, section: 5, q: "من أهمية التخطيط مواجهة:", options: ["زيادة الأرباح فقط", "ظروف عدم التأكد والتغير", "زيادة الموظفين", "الروتين الإداري"], correct: 1 },
+            { id: 69, section: 5, q: "يساعد التخطيط على تقليل المخاطر من خلال:", options: ["إلغاء البدائل", "توقع العقبات ووضع الحلول البديلة", "إهمال المستقبل", "زيادة التكاليف"], correct: 1 },
+            { id: 70, section: 5, q: "من أهداف التخطيط تركيز الاهتمام على:", options: ["الوسائل فقط", "الغايات", "المشكلات الشخصية", "الأعمال الروتينية"], correct: 1 },
+            { id: 71, section: 5, q: "يؤدي التخطيط إلى تخفيض التكاليف من خلال:", options: ["زيادة الجهود غير المنسقة", "كفاءة التشغيل وتناسقه", "إلغاء التعاون", "زيادة المصروفات"], correct: 1 },
+            { id: 72, section: 5, q: "لا يمكن ممارسة الرقابة بصورة صحيحة دون وجود:", options: ["موظفين جدد", "ميزانية كبيرة", "أهداف وخطط تعتبر معايير للقياس", "أجهزة رياضية"], correct: 2 },
+            { id: 73, section: 5, q: "من أهمية التخطيط تحديد وتوفير:", options: ["العقوبات", "الإمكانات المادية والبشرية والمعلوماتية", "المشكلات", "القرارات الشخصية"], correct: 1 },
+            { id: 74, section: 5, q: "التخطيط طويل الأجل يسمى:", options: ["التخطيط التنفيذي", "التخطيط الاستراتيجي", "التخطيط اليومي", "التخطيط المرحلي"], correct: 1 },
+            { id: 75, section: 5, q: "يمتد التخطيط طويل الأجل في معظم الألعاب الرياضية من:", options: ["سنة إلى سنتين", "سنتين إلى ثلاث سنوات", "ثلاث إلى خمس سنوات", "خمس إلى عشر سنوات"], correct: 2 },
+            { id: 76, section: 5, q: "التخطيط متوسط الأجل يغطي فترة تتراوح بين:", options: ["أسبوع وشهر", "سنة وثلاث سنوات", "ثلاث وخمس سنوات", "خمس وعشر سنوات"], correct: 1 },
+            { id: 77, section: 5, q: "التخطيط قصير الأجل لا تتجاوز مدته:", options: ["خمس سنوات", "ثلاث سنوات", "سنة واحدة أو موسماً تدريبياً", "عشر سنوات"], correct: 2 },
+            { id: 78, section: 5, q: "التخطيط الاستراتيجي يهتم بالشؤون العامة للمنظمة:", options: ["جزئياً", "ككل", "المالية فقط", "التدريبية فقط"], correct: 1 },
+            { id: 79, section: 5, q: "يوجه التخطيط الاستراتيجي من قبل:", options: ["الإدارة المباشرة فقط", "العاملين فقط", "المستوى الإداري الأعلى", "اللاعبين"], correct: 2 },
+            { id: 80, section: 5, q: "يركز التخطيط التكتيكي على:", options: ["وضع الأهداف العامة للدولة", "تنفيذ الأنشطة المحددة في الخطط الاستراتيجية", "تحديد السياسات العامة فقط", "إلغاء الخطط التنفيذية"], correct: 1 },
+            { id: 81, section: 5, q: "يستخدم المدير التخطيط التنفيذي لإنجاز:", options: ["الأهداف العامة للدولة", "الأهداف الاستراتيجية فقط", "مهام ومسؤوليات عمله", "الخطط الدولية فقط"], correct: 2 },
+            { id: 82, section: 5, q: "من أمثلة الخطط ذات الاستخدام الواحد:", options: ["السياسات", "الإجراءات", "خطة الموازنة", "الخطط التدريبية المستمرة"], correct: 2 },
+            { id: 83, section: 5, q: "الجزء الأساسي لأية خطة هو:", options: ["تحديد الموظفين", "تحديد الهدف", "تحديد العقوبات", "تحديد ساعات الدوام"], correct: 1 },
+            { id: 84, section: 5, q: "الاستراتيجيات هي خطة عامة تسعى المنظمة من خلالها إلى تحقيق:", options: ["الأعمال اليومية فقط", "غاياتها أو رسالتها", "المصالح الشخصية", "تقليل العاملين"], correct: 1 },
+            { id: 85, section: 5, q: "السياسات هي مبادئ تدعمها قواعد العمل وتساعد على تحقيق:", options: ["الأهداف الشخصية", "أهداف المؤسسة بنجاح", "زيادة الروتين", "إلغاء المسؤوليات"], correct: 1 },
+            { id: 86, section: 5, q: "البرامج هي مجموعة من الأهداف والأنشطة والقواعد والمهام التي توزع على:", options: ["الإدارة العليا فقط", "الأفراد", "الجمهور", "المنافسين"], correct: 1 },
+            { id: 87, section: 5, q: "الإجراء هو خطة نمطية توضح:", options: ["لماذا تأسست المنظمة فقط", "كيف يتم تنفيذ العمل الواحد", "الأهداف العامة للدولة", "مصادر التمويل فقط"], correct: 1 },
+            { id: 88, section: 5, q: "المعايير هي مقاييس تصلح لـ:", options: ["زيادة المصروفات", "تقييم أداء معين أو متابعة تنفيذ الخطط", "اختيار الجمهور", "إلغاء الرقابة"], correct: 1 },
+            { id: 89, section: 5, q: "من مبادئ التخطيط:", options: ["الجمود", "المرونة", "العشوائية", "إهمال البيانات"], correct: 1 },
+            { id: 90, section: 5, q: "من مبادئ التخطيط صحة:", options: ["القرارات الشخصية", "الإحصاءات والبيانات المعتمدة", "التوقعات غير المدروسة", "الآراء العشوائية"], correct: 1 },
+            { id: 91, section: 5, q: "من مراحل التخطيط الرياضي:", options: ["العقوبة", "مرحلة الإعداد", "إلغاء التنفيذ", "إلغاء المتابعة"], correct: 1 },
+            { id: 92, section: 5, q: "بعد مرحلة الإعداد ودراسة الخطة يتم رفعها إلى الجهات العليا من أجل:", options: ["إلغائها", "إقرار العمل بها", "تأجيلها دائماً", "تغيير أهداف المنظمة"], correct: 1 },
+            { id: 93, section: 5, q: "في مرحلة التنفيذ يتم:", options: ["إيقاف الخطة", "اعتماد الخطة واتخاذ الإجراءات لوضعها موضع التنفيذ", "إلغاء التعاون", "إهمال المسؤوليات"], correct: 1 },
+
+            // القسم السادس: سادساً: الوظيفة الثانية - التنظيم (94 - 100)
+            { id: 94, section: 6, q: "تهتم وظيفة التنظيم بتجميع المهام والأنشطة وتحديد:", options: ["الأهداف الشخصية", "السلطات والصلاحيات والتنسيق بين الأنشطة والأقسام", "العقوبات فقط", "الموارد المالية فقط"], correct: 1 },
+            { id: 95, section: 6, q: "من الأنشطة البارزة في التنظيم:", options: ["إلغاء أنشطة العمل", "تحديد أنشطة العمل التي يجب إنجازها لتحقيق الأهداف", "إيقاف اتخاذ القرارات", "تقليل الصلاحيات"], correct: 1 },
+            { id: 96, section: 6, q: "من أهمية التنظيم:", options: ["زيادة التعارض", "تحقيق كفاءة وجودة الأداء", "إلغاء التخصص", "إهمال المؤهلات"], correct: 1 },
+            { id: 97, section: 6, q: "المقصود بوحدة الهدف في مبادئ التنظيم هو:", options: ["أن تعمل كل وحدة بصورة منفصلة", "أن تساهم الوحدات الإدارية في تحقيق الهدف العام للمنظمة", "أن يكون لكل موظف هدف مختلف", "إلغاء الأهداف الفرعية"], correct: 1 },
+            { id: 98, section: 6, q: "يؤدي تقسيم العمل المتخصص إلى:", options: ["ضعف الإتقان", "زيادة العشوائية", "إتقان العمل وإجادته", "إلغاء المسؤوليات"], correct: 2 },
+            { id: 99, section: 6, q: "التنظيم الذي يستمد وجوده من الهيكل الرسمي واللوائح والقوانين يسمى:", options: ["التنظيم غير الرسمي", "التنظيم الرسمي", "التنظيم الاجتماعي", "التنظيم الفردي"], correct: 1 },
+            { id: 100, section: 6, q: "من مزايا التنظيم الرأسي:", options: ["تأخير اتخاذ القرارات", "عدم وضوح الواجبات", "السرعة في اتخاذ القرارات وتحديد الواجبات بوضوح", "عدم وضوح السلطة"], correct: 2 }
+        ];
+
+        // ==========================================
+        // حالة التطبيق (State Management)
+        // ==========================================
+        let userAnswers = {}; // يخزن إجابات المستخدم { questionId: selectedOptionIndex }
+        let showAllAnswers = false; // حالة زر إظهار كافة الإجابات
+        let currentSection = 'all'; // القسم المعروض حالياً
+        let toastTimeout = null;
+
+        // ==========================================
+        // تهيئة التطبيق عند التحميل
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSectionFilters();
+            renderQuestions();
+            updateStats();
+        });
+
+        // ==========================================
+        // عرض أزرار تصفية الأقسام
+        // ==========================================
+        function renderSectionFilters() {
+            const container = document.getElementById('sectionFilters');
+            container.innerHTML = sections.map(sec => {
+                const isActive = currentSection === sec.id;
+                const activeClasses = isActive
+                    ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-teal-50 hover:text-teal-800 hover:border-teal-200';
+                return `
+                    <button onclick="filterBySection('${sec.id}')" 
+                        class="whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${activeClasses}">
+                        ${sec.shortTitle}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // تغيير القسم المعروض
+        // ==========================================
+        function filterBySection(secId) {
+            currentSection = secId === 'all' ? 'all' : Number(secId);
+            const sectionObj = sections.find(s => s.id === currentSection);
+            
+            document.getElementById('currentSectionTitle').textContent = sectionObj ? sectionObj.title : 'جميع أقسام المادة';
+            renderSectionFilters();
+            renderQuestions();
+            
+            // التمرير بسلاسة إلى بداية الأسئلة
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // رسم بطاقات الأسئلة والخيارات
+        // ==========================================
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            const filteredQuestions = currentSection === 'all'
+                ? questionsData
+                : questionsData.filter(q => q.section === currentSection);
+
+            document.getElementById('displayedQuestionsCount').textContent = filteredQuestions.length;
+
+            let html = '';
+            let lastRenderedSection = null;
+
+            filteredQuestions.forEach(item => {
+                // إضافة فاصل عنوان القسم عند عرض جميع الأسئلة
+                if (currentSection === 'all' && item.section !== lastRenderedSection) {
+                    lastRenderedSection = item.section;
+                    const secInfo = sections.find(s => s.id === item.section);
+                    html += `
+                        <div class="pt-4 pb-1">
+                            <div class="flex items-center gap-3">
+                                <span class="h-px flex-1 bg-teal-200/80"></span>
+                                <h3 class="text-base sm:text-lg font-extrabold text-teal-800 bg-teal-50/90 px-4 py-1.5 rounded-2xl border border-teal-200/70 shadow-xs">
+                                    ${secInfo.title}
+                                </h3>
+                                <span class="h-px flex-1 bg-teal-200/80"></span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const userChoice = userAnswers[item.id];
+                const isAnswered = userChoice !== undefined;
+                const isRevealed = showAllAnswers || isAnswered;
+
+                // تحديد إطار البطاقة بناءً على حالة الإجابة
+                let cardBorderClass = 'border-slate-200/90';
+                if (isAnswered) {
+                    cardBorderClass = userChoice === item.correct
+                        ? 'border-emerald-300 ring-1 ring-emerald-200/60'
+                        : 'border-rose-300 ring-1 ring-rose-200/60';
+                } else if (showAllAnswers) {
+                    cardBorderClass = 'border-teal-200';
+                }
+
+                html += `
+                    <article id="q-card-${item.id}" class="bg-white rounded-2xl p-5 sm:p-6 border ${cardBorderClass} shadow-sm transition-all">
+                        <!-- رأس السؤال -->
+                        <div class="flex items-start gap-3.5 mb-4">
+                            <span class="shrink-0 inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-50 text-teal-800 font-extrabold text-sm sm:text-base border border-teal-200/80">
+                                ${item.id}
+                            </span>
+                            <h4 class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed pt-0.5">
+                                ${item.q}
+                            </h4>
+                        </div>
+
+                        <!-- قائمة الخيارات الأربعة -->
+                        <div class="grid grid-cols-1 gap-2.5 sm:pr-12">
+                            ${item.options.map((optText, idx) => {
+                                let btnClasses = 'bg-slate-50/80 hover:bg-teal-50/60 text-slate-700 border-slate-200/90';
+                                let badgeClasses = 'bg-white text-slate-600 border-slate-200';
+                                let statusIcon = '';
+
+                                if (isRevealed) {
+                                    if (idx === item.correct) {
+                                        // تلوين الإجابة الصحيحة باللون الأخضر المريح
+                                        btnClasses = 'bg-emerald-50 text-emerald-950 border-emerald-500 font-bold shadow-xs';
+                                        badgeClasses = 'bg-emerald-600 text-white border-emerald-600';
+                                        statusIcon = `
+                                            <span class="mr-auto inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 bg-emerald-100/90 px-2.5 py-1 rounded-lg">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                                </svg>
+                                                إجابة صحيحة
+                                            </span>
+                                        `;
+                                    } else if (isAnswered && idx === userChoice && userChoice !== item.correct) {
+                                        // تلوين الإجابة الخاطئة المختارة باللون الأحمر المريح
+                                        btnClasses = 'bg-rose-50 text-rose-950 border-rose-500 font-bold shadow-xs';
+                                        badgeClasses = 'bg-rose-600 text-white border-rose-600';
+                                        statusIcon = `
+                                            <span class="mr-auto inline-flex items-center gap-1 text-xs font-extrabold text-rose-700 bg-rose-100/90 px-2.5 py-1 rounded-lg">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                                </svg>
+                                                إجابة خاطئة
+                                            </span>
+                                        `;
+                                    } else {
+                                        // باقي الخيارات غير المختارة بعد الإجابة
+                                        btnClasses = 'bg-slate-50/40 text-slate-400 border-slate-200/60 opacity-75';
+                                        badgeClasses = 'bg-slate-100 text-slate-400 border-slate-200';
+                                    }
+                                }
+
+                                return `
+                                    <button type="button"
+                                        onclick="selectAnswer(${item.id}, ${idx})"
+                                        ${isAnswered ? 'disabled' : ''}
+                                        class="option-btn w-full text-right flex items-center gap-3 p-3 sm:p-3.5 rounded-xl border text-sm sm:text-base ${btnClasses} ${isAnswered ? 'cursor-default' : 'cursor-pointer'}">
+                                        <span class="shrink-0 w-7 h-7 rounded-lg border flex items-center justify-center text-xs sm:text-sm font-extrabold transition-colors ${badgeClasses}">
+                                            ${optionLetters[idx]}
+                                        </span>
+                                        <span class="leading-snug">${optText}</span>
+                                        ${statusIcon}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </article>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // ==========================================
+        // معالجة اختيار المستخدم لإجابة
+        // ==========================================
+        function selectAnswer(questionId, optionIndex) {
+            // منع التعديل إذا تمت الإجابة مسبقاً على هذا السؤال
+            if (userAnswers[questionId] !== undefined) return;
+
+            userAnswers[questionId] = optionIndex;
+            renderQuestions();
+            updateStats();
+        }
+
+        // ==========================================
+        // تبديل حالة زر (إظهار / إخفاء كافة الإجابات)
+        // ==========================================
+        function toggleShowAllAnswers() {
+            showAllAnswers = !showAllAnswers;
+            
+            const btnText = document.getElementById('toggleAnswersText');
+            const btn = document.getElementById('toggleAnswersBtn');
+            
+            if (showAllAnswers) {
+                btnText.textContent = 'إخفاء الإجابات غير المحلولة';
+                btn.classList.remove('bg-teal-700', 'hover:bg-teal-800');
+                btn.classList.add('bg-emerald-700', 'hover:bg-emerald-800');
+                showToast('تم إظهار كافة الإجابات الصحيحة باللون الأخضر ✓');
+            } else {
+                btnText.textContent = 'إظهار كافة الإجابات';
+                btn.classList.remove('bg-emerald-700', 'hover:bg-emerald-800');
+                btn.classList.add('bg-teal-700', 'hover:bg-teal-800');
+                showToast('تم إخفاء الإجابات غير المحلولة');
+            }
+
+            renderQuestions();
+        }
+
+        // ==========================================
+        // إعادة تعيين الاختبار بالكامل
+        // ==========================================
+        function resetQuiz() {
+            userAnswers = {};
+            showAllAnswers = false;
+
+            const btnText = document.getElementById('toggleAnswersText');
+            const btn = document.getElementById('toggleAnswersBtn');
+            btnText.textContent = 'إظهار كافة الإجابات';
+            btn.classList.remove('bg-emerald-700', 'hover:bg-emerald-800');
+            btn.classList.add('bg-teal-700', 'hover:bg-teal-800');
+
+            renderQuestions();
+            updateStats();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('تمت إعادة تعيين الاختبار بنجاح');
+        }
+
+        // ==========================================
+        // تحديث عداد النتائج وشريط التقدم
+        // ==========================================
+        function updateStats() {
+            const answeredIds = Object.keys(userAnswers);
+            const totalAnswered = answeredIds.length;
+            let correct = 0;
+            let wrong = 0;
+
+            answeredIds.forEach(id => {
+                const qObj = questionsData.find(q => q.id === Number(id));
+                if (qObj && userAnswers[id] === qObj.correct) {
+                    correct++;
+                } else {
+                    wrong++;
+                }
+            });
+
+            const percent = Math.round((totalAnswered / questionsData.length) * 100);
+
+            document.getElementById('answeredCount').textContent = totalAnswered;
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('wrongCount').textContent = wrong;
+            document.getElementById('progressPercent').textContent = `${percent}%`;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+
+            // تحديث بطاقة الملخص السفلية
+            document.getElementById('summaryAnswered').textContent = totalAnswered;
+            document.getElementById('summaryCorrect').textContent = correct;
+            document.getElementById('summaryWrong').textContent = wrong;
+        }
+
+        // ==========================================
+        // عرض رسالة تنبيه سريعة (Toast)
+        // ==========================================
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            const msgEl = document.getElementById('toastMessage');
+            
+            msgEl.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
